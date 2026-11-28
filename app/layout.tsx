@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Inter } from "next/font/google";
 import { CampaignBar } from "@/components/campaign/CampaignBar";
+import { BelgeStrip } from "@/components/campaign/BelgeStrip";
 import { CampaignPopup } from "@/components/campaign/CampaignPopup";
 import { MobileCampaignBar } from "@/components/campaign/MobileCampaignBar";
 import { Footer } from "@/components/Footer";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <CampaignBar />
         <Header />
+        <BelgeStrip />
         <main id="icerik" className="flex-1">
           {children}
         </main>

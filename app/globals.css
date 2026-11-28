@@ -229,6 +229,11 @@ body {
     display: none !important;
   }
 
+  @page {
+    size: A4;
+    margin: 9mm;
+  }
+
   /* Bursluluk giriş belgesi (GirisBelgesi.tsx): only the portalled copy. */
   body.printing-belge > :not(.belge-print) {
     display: none !important;
