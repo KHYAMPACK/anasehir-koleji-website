@@ -56,6 +56,7 @@ export default function BurslulukPage() {
             <div className="mt-9 flex flex-wrap gap-3">
               <BtnPrimary href="#basvuru" size="lg">Hemen Başvur</BtnPrimary>
               <BtnLine href="#sinav-bilgileri" size="lg">Sınav Bilgileri</BtnLine>
+              <BtnLine href="/bursluluk/giris-belgesi" size="lg">Giriş Belgesi Sorgula</BtnLine>
             </div>
           </div>
 

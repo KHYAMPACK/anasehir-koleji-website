@@ -7,6 +7,7 @@ import type { Block } from "@/lib/legal";
 import { FORM_ERROR_SUMMARY, validateBursluluk } from "@/lib/formValidation";
 import { FieldError, fieldProps, readErrorResponse, useFieldErrors } from "./FormErrors";
 import { ReadToAccept } from "./legal/ReadToAccept";
+import { GirisBelgesi, type BelgeData } from "./campaign/GirisBelgesi";
 import { useCampaignPhase } from "@/lib/useCampaignPhase";
 
 /**
@@ -20,6 +21,8 @@ const GENERIC_ERROR = "Başvurunuz şu anda gönderilemedi. Lütfen biraz sonra 
 
 export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
   const [submitted, setSubmitted] = useState(false);
+  /** Giriş belgesi for the application just sent (when the panel gave a başvuru no). */
+  const [belge, setBelge] = useState<BelgeData | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { errors, show, clear, reset } = useFieldErrors();
@@ -59,8 +62,31 @@ export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
       {submitted ? (
         <div className="rounded-[12px] border-l-4 border-blue bg-blue-soft p-5" role="status">
           <p className="display font-semibold">Başvurunuz alındı.</p>
-          <p className="mt-1 text-sm text-muted">Teşekkür ederiz. Başvurunuzla ilgili sizinle iletişime geçeceğiz.</p>
-          <button type="button" onClick={() => setSubmitted(false)} className="mt-3 text-sm font-semibold text-blue">
+          {belge ? (
+            <>
+              <p className="mt-1 text-sm text-muted">
+                Başvuru numaranız <strong className="text-ink">{belge.basvuruNo}</strong>. Giriş belgenizi şimdi yazdırabilir
+                veya PDF olarak kaydedebilirsiniz. Salon ve sıra numaranız belirlendiğinde güncel belgenizi{" "}
+                <Link href="/bursluluk/giris-belgesi" className="font-semibold text-blue underline">
+                  Giriş Belgesi Sorgula
+                </Link>{" "}
+                sayfasından alabilirsiniz.
+              </p>
+              <div className="mt-4">
+                <GirisBelgesi data={belge} />
+              </div>
+            </>
+          ) : (
+            <p className="mt-1 text-sm text-muted">Teşekkür ederiz. Başvurunuzla ilgili sizinle iletişime geçeceğiz.</p>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitted(false);
+              setBelge(null);
+            }}
+            className="mt-3 text-sm font-semibold text-blue"
+          >
             Yeni başvuru
           </button>
         </div>
@@ -95,7 +121,22 @@ export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
               });
-              if (res.status === 201) setSubmitted(true);
+              if (res.status === 201) {
+                const { basvuruNo } = (await res.json().catch(() => ({}))) as { basvuruNo?: string | null };
+                setBelge(
+                  basvuruNo
+                    ? {
+                        basvuruNo,
+                        ogrenciAd: String(fd.get("ogrenciAd") ?? "").trim(),
+                        sinif: String(fd.get("sinif") ?? ""),
+                        seans: String(fd.get("seans") ?? ""),
+                        salon: null,
+                        sira: null,
+                      }
+                    : null,
+                );
+                setSubmitted(true);
+              }
               else {
                 const { message, fields } = await readErrorResponse(res, GENERIC_ERROR);
                 setError(message);

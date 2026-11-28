@@ -32,8 +32,8 @@ export async function sendToPanel(form: "bursluluk" | "ik" | "iletisim", body: B
       cache: "no-store",
     });
     if (res.status === 201) {
-      const data = (await res.json().catch(() => ({}))) as { id?: string };
-      return Response.json({ id: data.id ?? null }, { status: 201 });
+      const data = (await res.json().catch(() => ({}))) as { id?: string; basvuruNo?: string };
+      return Response.json({ id: data.id ?? null, basvuruNo: data.basvuruNo ?? null }, { status: 201 });
     }
     const detail = await res.text().catch(() => "");
     console.error(`[panel] ${form} → ${res.status} ${detail.slice(0, 300)}`);
@@ -58,3 +58,40 @@ export async function sendToPanel(form: "bursluluk" | "ik" | "iletisim", body: B
 
 /** Hidden honeypot field: bots fill it, people don't. Pretend success. */
 export const HONEYPOT = "web_sitesi";
+
+/** One bursluluk application as the giriş belgesi needs it (panel lookup). */
+export type BelgeRecord = {
+  basvuruNo: string;
+  ogrenciAd: string;
+  sinif: string;
+  seans: string;
+  salon: string | null;
+  sira: string | null;
+};
+
+/**
+ * GET /api/forms/bursluluk/belge?basvuruNo=…&telefon=… on the panel.
+ * null = not found or phone mismatch (the panel answers 404 for both);
+ * throws on any other failure so the caller can show a server error.
+ */
+export async function lookupBelge(basvuruNo: string, telefon: string): Promise<BelgeRecord | null> {
+  const key = process.env.PANEL_API_KEY;
+  if (!key) throw new Error("PANEL_API_KEY is not set");
+  const qs = new URLSearchParams({ basvuruNo, telefon });
+  const res = await fetch(`${PANEL_URL}/bursluluk/belge?${qs}`, {
+    headers: { Authorization: `Bearer ${key}` },
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`panel belge → ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+  const d = (await res.json()) as Partial<BelgeRecord>;
+  const s = (v: unknown) => (v == null || v === "" ? null : String(v));
+  return {
+    basvuruNo: String(d.basvuruNo ?? basvuruNo),
+    ogrenciAd: String(d.ogrenciAd ?? ""),
+    sinif: String(d.sinif ?? ""),
+    seans: String(d.seans ?? ""),
+    salon: s(d.salon),
+    sira: s(d.sira),
+  };
+}

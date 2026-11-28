@@ -53,6 +53,32 @@ export const bursluluk = {
     { src: "/banners/bursluluk-6-7-sinif.png", width: 2172, height: 724, alt: "6. ve 7. sınıf: Gelecek adım adım şekillenir — Bursluluk Sınavı, 16 Ocak 2027" },
     { src: "/banners/bursluluk-8-sinif.png", width: 2048, height: 768, alt: "8. sınıf, LGS 2028 — 7. sınıf öğrencilerine özel Bursluluk Sınavı, 16 Ocak 2027" },
   ],
+  /**
+   * Printable "Bursluluk Sınavı Giriş Belgesi" (client sample, WhatsApp
+   * 28 Nov 2026). Shown after a successful application and on
+   * /bursluluk/giris-belgesi; salon/sıra come from the panel once assigned.
+   */
+  belge: {
+    duration: "90 Dakika",
+    place: "Anaşehir Koleji",
+    campus: "Bağlıca Kampüsü",
+    /** Shown in the salon/sıra boxes until the school assigns them. */
+    pendingNote:
+      "Salon ve sıra numaranız sınavdan önce belirlenecektir. Güncel giriş belgenizi “Giriş Belgesi Sorgula” sayfasından başvuru numaranız ve telefonunuzla alabilirsiniz.",
+    reminders: [
+      "Öğrencimiz sınav saatinden en az 30 dakika önce okulda hazır bulunmalıdır.",
+      "Bu giriş belgesi sınav günü yanınızda bulundurulmalıdır.",
+      "En az 2 kurşun kalem, silgi ve kalemtıraş bulundurulmalıdır.",
+      "Geç kalan öğrenciler sınav başladıktan sonra salona alınmayabilir.",
+      "Sonuçlar belirtilen takvime göre açıklanacaktır.",
+    ],
+    notes: [
+      "Sınav, Anaşehir Koleji’nin belirlediği sınav kurallarına uygun olarak gerçekleştirilecektir.",
+      "Sınav sonuçlarına göre burs ve öğrenci yerleştirmesi, kurumumuzun ilgili kontenjan ve değerlendirme kriterlerine göre yapılacaktır.",
+      "Sınav süresince velilerimiz için kampüsümüzde belirlenmiş bir veli bekleme alanı bulunmaktadır.",
+      "Velilerimiz için okul tanıtım sunumu yapılacaktır.",
+    ],
+  },
 };
 
 export type CampaignPhase = "open" | "closed" | "over";

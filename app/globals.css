@@ -228,4 +228,16 @@ body {
   .grid-paper {
     display: none !important;
   }
+
+  /* Bursluluk giriş belgesi (GirisBelgesi.tsx): only the portalled copy. */
+  body.printing-belge > :not(.belge-print) {
+    display: none !important;
+  }
+  body.printing-belge > .belge-print {
+    display: block !important;
+  }
+  .belge-print .belge {
+    max-width: none;
+    padding: 0;
+  }
 }
