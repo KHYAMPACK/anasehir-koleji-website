@@ -15,7 +15,10 @@ import { site, telHref } from "@/lib/site";
  *   1. Bursluluk Sınavı banner (only while applications are open) — built in
  *      code from the client's banner, with real school photos instead of the
  *      AI-generated student and only confirmed facts.
- *   2. Campus hero — aerial photo under a navy fade, per the client reference.
+ *   2–4. The client's three grade banners (5., 6–7., 8. sınıf; Nov 2026),
+ *      shown whole over a blurred copy of themselves, each linking to the
+ *      bursluluk form — also only while applications are open.
+ *   5. Campus hero — aerial photo under a navy fade, per the client reference.
  * Crossfade, auto-advance every 6 s (client: banners should move on their
  * own — so no pause on mouse hover, which kept it still whenever the cursor
  * sat on the full-screen hero). Pauses only while a keyboard user is focused
@@ -119,6 +122,36 @@ function BurslulukSlide({ priority }: { priority: boolean }) {
   );
 }
 
+/* ── Slide: client banner image ──────────────────────────────────────────── */
+function BannerSlide({ banner, priority }: { banner: (typeof bursluluk.banners)[number]; priority: boolean }) {
+  const href = `${bursluluk.href}#basvuru`;
+  return (
+    <div className="relative flex h-full flex-col items-center justify-center overflow-hidden" style={{ background: NAVY }}>
+      {/* Same image, blurred, fills the space the wide banner leaves free */}
+      <Image src={banner.src} alt="" fill sizes="50vw" className="scale-110 object-cover opacity-60 blur-2xl" aria-hidden />
+      <div className="absolute inset-0 bg-[#0b2144]/40" aria-hidden />
+      <Link
+        href={href}
+        aria-label={`${banner.alt} — başvur`}
+        className="relative z-10 block w-full max-w-[1600px] px-0 sm:px-6 lg:px-12"
+      >
+        <Image
+          src={banner.src}
+          alt={banner.alt}
+          width={banner.width}
+          height={banner.height}
+          priority={priority}
+          sizes="(max-width: 1600px) 100vw, 1600px"
+          className="h-auto w-full sm:rounded-[18px] sm:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]"
+        />
+      </Link>
+      <div className="relative z-10 mt-8 sm:mt-[clamp(1rem,4vh,2.5rem)]">
+        <BtnPrimary href={href} size="lg">Bursluluk Sınavına Başvur</BtnPrimary>
+      </div>
+    </div>
+  );
+}
+
 /* ── Slide: campus hero (client reference) ───────────────────────────────── */
 function CampusSlide({ priority, isMobile, campaignOpen }: { priority: boolean; isMobile: boolean; campaignOpen: boolean }) {
   // Client's photo of the building (Nov 2026); on phones it is cropped to the entrance.
@@ -192,7 +225,8 @@ function CampusSlide({ priority, isMobile, campaignOpen }: { priority: boolean; 
 export function HomeHero() {
   const campaignOpen = useCampaignPhase() === "open";
   const isMobile = useIsMobile();
-  const slides = campaignOpen ? (["bursluluk", "campus"] as const) : (["campus"] as const);
+  const bannerKeys = bursluluk.banners.map((_, i) => `banner-${i}` as const);
+  const slides: string[] = campaignOpen ? ["bursluluk", ...bannerKeys, "campus"] : ["campus"];
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const active = current % slides.length;
@@ -204,7 +238,8 @@ export function HomeHero() {
     return () => clearInterval(t);
   }, [slides.length, paused]);
 
-  const labels = { bursluluk: "Bursluluk Sınavı", campus: "Anaşehir Koleji" };
+  const label = (key: string) =>
+    key === "campus" ? "Anaşehir Koleji" : key === "bursluluk" ? "Bursluluk Sınavı" : `Bursluluk Sınavı afişi ${Number(key.slice(7)) + 1}`;
 
   return (
     <section
@@ -222,13 +257,15 @@ export function HomeHero() {
             key={key}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} / ${slides.length}: ${labels[key]}`}
+            aria-label={`${i + 1} / ${slides.length}: ${label(key)}`}
             aria-hidden={!on}
             inert={!on}
             className={`col-start-1 row-start-1 transition-opacity duration-1000 ease-in-out ${on ? "z-10 opacity-100" : "z-0 opacity-0"}`}
           >
             {key === "bursluluk" ? (
               <BurslulukSlide priority={i === 0} />
+            ) : key.startsWith("banner-") ? (
+              <BannerSlide banner={bursluluk.banners[Number(key.slice(7))]} priority={i === 0} />
             ) : (
               <CampusSlide priority={i === 0} isMobile={isMobile} campaignOpen={campaignOpen} />
             )}
@@ -247,7 +284,7 @@ export function HomeHero() {
               key={key}
               type="button"
               onClick={() => setCurrent(i)}
-              aria-label={`${labels[key]} — ${i + 1}. görsel`}
+              aria-label={`${label(key)} — ${i + 1}. görsel`}
               aria-current={i === active}
               className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-10 bg-white" : "w-5 bg-white/40 hover:bg-white/70"}`}
             />
