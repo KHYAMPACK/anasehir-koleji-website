@@ -66,11 +66,11 @@ export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
             <>
               <p className="mt-1 text-sm text-muted">
                 Başvuru numaranız <strong className="text-ink">{belge.basvuruNo}</strong>. Giriş belgenizi şimdi yazdırabilir
-                veya PDF olarak kaydedebilirsiniz. Salon ve sıra numaranız belirlendiğinde güncel belgenizi{" "}
+                veya PDF olarak kaydedebilirsiniz. Belgenize daha sonra da{" "}
                 <Link href="/bursluluk/giris-belgesi" className="font-semibold text-blue underline">
                   Giriş Belgesi Sorgula
                 </Link>{" "}
-                sayfasından alabilirsiniz.
+                sayfasından başvuru numaranız ve telefonunuzla ulaşabilirsiniz.
               </p>
               <div className="mt-4">
                 <GirisBelgesi data={belge} />
@@ -122,7 +122,11 @@ export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
                 body: JSON.stringify(body),
               });
               if (res.status === 201) {
-                const { basvuruNo } = (await res.json().catch(() => ({}))) as { basvuruNo?: string | null };
+                const { basvuruNo, salon, sira } = (await res.json().catch(() => ({}))) as {
+                  basvuruNo?: string | null;
+                  salon?: string | null;
+                  sira?: string | null;
+                };
                 setBelge(
                   basvuruNo
                     ? {
@@ -130,8 +134,8 @@ export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
                         ogrenciAd: String(fd.get("ogrenciAd") ?? "").trim(),
                         sinif: String(fd.get("sinif") ?? ""),
                         seans: String(fd.get("seans") ?? ""),
-                        salon: null,
-                        sira: null,
+                        salon: salon ?? null,
+                        sira: sira ?? null,
                       }
                     : null,
                 );
@@ -199,8 +203,8 @@ export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
             <FieldError name="telefon" errors={errors} />
           </label>
           <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">
-            E-posta
-            <input type="email" autoComplete="email" {...fp("eposta")} />
+            E-posta *
+            <input required type="email" autoComplete="email" {...fp("eposta")} />
             <FieldError name="eposta" errors={errors} />
           </label>
           <div className="grid gap-1 sm:col-span-2">

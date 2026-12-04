@@ -46,7 +46,7 @@ export function validateBursluluk(d: Record<string, unknown>): FieldErrors {
   if (!["10:00", "14:00"].includes(text(d.seans))) e.seans = "Sınav seansını seçin.";
   checkName(e, "veliAd", text(d.veliAd), "Veli ad soyad");
   checkPhone(e, text(d.telefon));
-  checkEmail(e, text(d.eposta), false);
+  checkEmail(e, text(d.eposta), true);
   if (d.aydinlatmaOkundu !== true && d.aydinlatmaOkundu !== "true") e.aydinlatmaOkundu = AYDINLATMA;
   return e;
 }
@@ -76,6 +76,11 @@ export function fieldFromPanelError(message: string, fields: string[]): string |
   const first = message.trim().split(/\s+/)[0] ?? "";
   return fields.find((f) => f === first) ?? null;
 }
+
+/** Panel said "<field> gerekli" (left empty). */
+export const fieldRequired: FieldErrors = {
+  eposta: "E-posta adresi boş bırakılamaz.",
+};
 
 export const fieldFallback: FieldErrors = {
   ogrenciAd: "Öğrenci ad soyad bilgisini kontrol edin.",

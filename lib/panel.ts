@@ -3,7 +3,7 @@
  * Server-only: imported by the /api/basvuru/* route handlers, never by client
  * code, so PANEL_API_KEY (Vercel env) never reaches the browser.
  */
-import { fieldFallback, fieldFromPanelError, FORM_ERROR_SUMMARY, type FieldErrors } from "./formValidation";
+import { fieldFallback, fieldFromPanelError, fieldRequired, FORM_ERROR_SUMMARY, type FieldErrors } from "./formValidation";
 
 const PANEL_URL = "https://panel.ekizyazilim.com/api/forms";
 
@@ -32,8 +32,17 @@ export async function sendToPanel(form: "bursluluk" | "ik" | "iletisim", body: B
       cache: "no-store",
     });
     if (res.status === 201) {
-      const data = (await res.json().catch(() => ({}))) as { id?: string; basvuruNo?: string };
-      return Response.json({ id: data.id ?? null, basvuruNo: data.basvuruNo ?? null }, { status: 201 });
+      const data = (await res.json().catch(() => ({}))) as {
+        id?: string;
+        basvuruNo?: string;
+        salon?: string | null;
+        sira?: string | null;
+      };
+      // basvuruNo / salon / sira: bursluluk only (seated automatically at submit; null if placement failed).
+      return Response.json(
+        { id: data.id ?? null, basvuruNo: data.basvuruNo ?? null, salon: data.salon || null, sira: data.sira || null },
+        { status: 201 },
+      );
     }
     const detail = await res.text().catch(() => "");
     console.error(`[panel] ${form} → ${res.status} ${detail.slice(0, 300)}`);
@@ -43,8 +52,10 @@ export async function sendToPanel(form: "bursluluk" | "ik" | "iletisim", body: B
         msg = (JSON.parse(detail) as { error?: string }).error ?? detail;
       } catch {}
       const field = fieldFromPanelError(msg, fieldNames);
+      // "<field> gerekli" = left empty (e.g. "eposta gerekli"), not malformed.
+      const missing = /gerekli/.test(msg);
       return field
-        ? invalidResponse({ [field]: fieldFallback[field] })
+        ? invalidResponse({ [field]: missing ? (fieldRequired[field] ?? "Bu alan boş bırakılamaz.") : fieldFallback[field] })
         : // No field name ("geçersiz JSON", "geçersiz istek"): a bug on our side, not the visitor's.
           Response.json({ error: formErrors.server }, { status: 502 });
     }

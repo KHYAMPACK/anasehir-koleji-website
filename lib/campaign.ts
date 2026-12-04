@@ -62,9 +62,9 @@ export const bursluluk = {
     duration: "90 Dakika",
     place: "Anaşehir Koleji",
     campus: "Bağlıca Kampüsü",
-    /** Shown in the salon/sıra boxes until the school assigns them. */
+    /** Shown when salon/sıra are missing (seating normally happens automatically at submit). */
     pendingNote:
-      "Salon ve sıra numaranız sınavdan önce belirlenecektir. Güncel giriş belgenizi “Giriş Belgesi Sorgula” sayfasından başvuru numaranız ve telefonunuzla alabilirsiniz.",
+      "Salon ve sıra bilginiz henüz atanmadı. Güncel giriş belgenizi “Giriş Belgesi Sorgula” sayfasından başvuru numaranız ve telefonunuzla alabilirsiniz.",
     reminders: [
       "Öğrencimiz sınav saatinden en az 30 dakika önce okulda hazır bulunmalıdır.",
       "Bu giriş belgesi sınav günü yanınızda bulundurulmalıdır.",

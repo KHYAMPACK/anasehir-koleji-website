@@ -52,7 +52,12 @@ export function Belge({ d }: { d: BelgeData }) {
   const assigned = Boolean(d.salon && d.sira);
   const sinif = /^\d+$/.test(d.sinif) ? `${d.sinif}. Sınıf` : d.sinif;
   const box = (v: string | null) => (
-    <span className="inline-flex min-w-14 justify-center rounded-md bg-[#d8eaf6] px-4 py-0.5 text-2xl font-extrabold text-[#14233a]">
+    // Salon is text like "1. Kat 1. Salon"; sıra is short like "01".
+    <span
+      className={`inline-flex min-w-14 justify-center rounded-md bg-[#d8eaf6] px-4 py-0.5 font-extrabold text-[#14233a] ${
+        (v ?? "").length > 4 ? "text-base sm:text-lg print:text-base" : "text-2xl"
+      }`}
+    >
       {v ?? "—"}
     </span>
   );

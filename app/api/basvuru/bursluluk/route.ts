@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     seans: str("seans"),
     veliAd: str("veliAd"),
     telefon: phoneDigits(str("telefon")),
-    ...(str("eposta") ? { eposta: str("eposta") } : {}),
+    eposta: str("eposta"),
     aydinlatmaOkundu: true,
     aydinlatmaOkunduAt: new Date().toISOString(),
   };
