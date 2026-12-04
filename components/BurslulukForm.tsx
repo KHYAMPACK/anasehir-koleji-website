@@ -8,6 +8,7 @@ import { FORM_ERROR_SUMMARY, validateBursluluk } from "@/lib/formValidation";
 import { FieldError, fieldProps, readErrorResponse, useFieldErrors } from "./FormErrors";
 import { ReadToAccept } from "./legal/ReadToAccept";
 import { GirisBelgesi, type BelgeData } from "./campaign/GirisBelgesi";
+import { BELGE_HREF } from "./campaign/BelgeStrip";
 import { useCampaignPhase } from "@/lib/useCampaignPhase";
 
 /**
@@ -62,12 +63,27 @@ export function BurslulukForm({ noticeBlocks }: { noticeBlocks: Block[] }) {
       {submitted ? (
         <div className="rounded-[12px] border-l-4 border-blue bg-blue-soft p-5" role="status">
           <p className="display font-semibold">Başvurunuz alındı.</p>
-          {belge ? (
+          {belge && !(belge.salon && belge.sira) ? (
+            // Seating failed at submit: no half-filled card, send them to the lookup instead.
+            <>
+              <p className="mt-1 text-sm text-muted">
+                Başvuru numaranız <strong className="text-ink">{belge.basvuruNo}</strong>. Bu numarayı not alın. Salon ve
+                sıra bilginiz henüz atanmadı; atandığında giriş belgenizi başvuru numaranız ve telefonunuzla
+                sorgulayabilirsiniz.
+              </p>
+              <Link
+                href={BELGE_HREF}
+                className="mt-4 inline-flex rounded-full bg-red px-5 py-2.5 text-sm font-semibold text-white no-underline hover:bg-red-hover"
+              >
+                Giriş Belgesi Sorgula
+              </Link>
+            </>
+          ) : belge ? (
             <>
               <p className="mt-1 text-sm text-muted">
                 Başvuru numaranız <strong className="text-ink">{belge.basvuruNo}</strong>. Giriş belgenizi şimdi yazdırabilir
                 veya PDF olarak kaydedebilirsiniz. Belgenize daha sonra da{" "}
-                <Link href="/bursluluk/giris-belgesi" className="font-semibold text-blue underline">
+                <Link href={BELGE_HREF} className="font-semibold text-blue underline">
                   Giriş Belgesi Sorgula
                 </Link>{" "}
                 sayfasından başvuru numaranız ve telefonunuzla ulaşabilirsiniz.
